@@ -11,7 +11,7 @@
     <meta property="og:title" content="امام خمینی با یک کلام باقیمت فرمود | shaki007.ir">
     <meta property="og:description" content="امام خمینی با یک کلام باقیمت فرمود">
     <meta property="og:url" content="https://shaki007.ir/news4.html">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=af766443c399">
 </head>
 <body>
     <div id="security-screen" class="security-overlay">
@@ -63,9 +63,19 @@
         <article class="news-article">
             <h1 data-i18n="n4_title">امام خمینی با یک کلام باقیمت فرمود</h1>
             <time class="news-date" datetime="2026-11-28" data-i18n="n4_date">۷ آذر ۱۴۰۵</time>
-            <div class="news-story-media">
-                <video class="news-video" src="emam4.mp4" controls playsinline preload="metadata" controlsList="nodownload" disablepictureinpicture></video>
-                <p class="news-media-notice" role="status" data-i18n="ns_no_video" hidden>ویدیو فعلاً در دسترس نیست</p>
+            <div class="news-playback">
+                <video class="news-video" controls playsinline preload="none" poster="news-media/4.webp" style="aspect-ratio:720/1280" controlsList="nodownload" disablepictureinpicture>
+                    <source src="news-media/4-mobile.mp4" type="video/mp4">
+                    <source src="news-media/4-alt.webm" type="video/webm">
+                    <source src="emam4.mp4" type="video/mp4">
+                    <a href="emam4.mp4">باز کردن فایل اصلی</a>
+                </video>
+                <p role="status" data-video-status hidden></p>
+                <div class="video-choices">
+                    <button type="button" data-video-retry data-i18n="video_retry" hidden>تلاش دوباره</button>
+                    <a href="news-media/4-alt.webm" data-video-alt data-i18n="video_other">پخش نسخهٔ جایگزین</a>
+                    <a href="emam4.mp4" data-i18n="video_original">باز کردن فایل اصلی</a>
+                </div>
             </div>
             <div class="news-story-text">
                 <p data-i18n="n4_p1">امام خمینی با یک کلام باقیمت فرمود</p>
@@ -78,6 +88,6 @@
         <div class="legal-text"><p data-i18n="legal_text">اطلاعات وب سایت رسمی shaki007.ir محفوظ ۲۰۲۵ است. هرگونه تهمت و افترا و انتشار یا استفاده از عکس‌ها و ویدیوهای این وب سایت بدون اجازه، پیگرد قانونی دارد.</p></div>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=f0925c910c5f"></script>
 </body>
 </html>

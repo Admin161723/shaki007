@@ -335,12 +335,12 @@ for (const lang of Object.keys(NEWS_COPY)) Object.assign(translations[lang], NEW
 
 // Add future articles here with a published YYYY-MM-DD and a unique, increasing number.
 const NEWS = [
-    {"number": 1, "page": "news1.html", "published": "2026-11-28", "video": "emam1.mp4", "thumbTime": 4.5, "thumbY": 8, "title": "مصالح بهشت", "summary": "مصالح بهشت از امام خمینی", "urgent": false},
-    {"number": 2, "page": "news2.html", "published": "2026-11-28", "video": "emam.mp4", "thumbTime": 2, "thumbY": 15, "title": "ادعاهای پوچ", "summary": "ادعاهای پوچ", "urgent": false},
-    {"number": 3, "page": "news3.html", "published": "2026-11-28", "video": "emam3.mp4", "title": "شجاعت امام مجتبی خامنه‌ای", "summary": "درباره شجاعت امام مجتبی خامنه‌ای", "urgent": false},
-    {"number": 4, "page": "news4.html", "published": "2026-11-28", "video": "emam4.mp4", "thumbTime": 2, "thumbY": 18, "title": "امام خمینی با یک کلام باقیمت فرمود", "summary": "امام خمینی با یک کلام باقیمت فرمود", "urgent": false},
-    {"number": 5, "page": "news5.html", "published": "2026-11-28", "video": "emam5.mp4", "title": "نظر امام را باید فهمید", "summary": "ولو درِ منزل امام بسته باشه، نذارن کسی بره سوال کنه ...", "urgent": false},
-    {"number": 6, "page": "news6.html", "published": "2026-11-28", "video": "emam6.mp4", "title": "یک رهبر بالامقام قوی", "summary": "یک رهبر بالامقام قوی", "urgent": false}
+    {"number": 1, "poster": "news-media/1.webp", "page": "news1.html", "published": "2026-11-28", "video": "emam1.mp4", "thumbTime": 4.5, "thumbY": 8, "title": "مصالح بهشت", "summary": "مصالح بهشت از امام خمینی", "urgent": false},
+    {"number": 2, "poster": "news-media/2.webp", "page": "news2.html", "published": "2026-11-28", "video": "emam.mp4", "thumbTime": 2, "thumbY": 15, "title": "ادعاهای پوچ", "summary": "ادعاهای پوچ", "urgent": false},
+    {"number": 3, "poster": "news-media/3.webp", "page": "news3.html", "published": "2026-11-28", "video": "emam3.mp4", "title": "شجاعت امام مجتبی خامنه‌ای", "summary": "درباره شجاعت امام مجتبی خامنه‌ای", "urgent": false},
+    {"number": 4, "poster": "news-media/4.webp", "page": "news4.html", "published": "2026-11-28", "video": "emam4.mp4", "thumbTime": 2, "thumbY": 18, "title": "امام خمینی با یک کلام باقیمت فرمود", "summary": "امام خمینی با یک کلام باقیمت فرمود", "urgent": false},
+    {"number": 5, "poster": "news-media/5.webp", "page": "news5.html", "published": "2026-11-28", "video": "emam5.mp4", "title": "نظر امام را باید فهمید", "summary": "ولو درِ منزل امام بسته باشه، نذارن کسی بره سوال کنه ...", "urgent": false},
+    {"number": 6, "poster": "news-media/6.webp", "page": "news6.html", "published": "2026-11-28", "video": "emam6.mp4", "title": "یک رهبر بالامقام قوی", "summary": "یک رهبر بالامقام قوی", "urgent": false}
 ];
 
 function newestNews() {
@@ -379,17 +379,13 @@ function newsElement(tag, cls, text) {
 function buildNewsCard(item) {
     const title = newsWord(item,'title'), summary = newsWord(item,'sum') || item.summary;
     const link = newsElement('a','news-card'); link.href = item.page;
-    const thumb = newsElement('div','news-thumb'); const video = newsElement('video');
-    video.preload='metadata'; video.muted=true; video.playsInline=true; video.setAttribute('aria-hidden','true');
-    const missing = newsElement('span','news-missing');
-    // Only static icon markup; all article content is inserted with textContent.
-    missing.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="4"/><path d="m13 11 8 5-8 5z"/></svg>';
-    missing.append(newsElement('span','',translations[currentLang].ns_no_video));
-    video.addEventListener('error', () => thumb.classList.add('no-media'));
-    video.addEventListener('loadeddata', () => thumb.classList.remove('no-media'));
-    if (Number.isFinite(item.thumbY)) video.style.objectPosition = 'center ' + item.thumbY + '%';
-    video.src = item.video + '#t=' + (item.thumbTime ?? 0.5);
-    const play = newsElement('span','play-icon','▶'); play.setAttribute('aria-hidden','true'); thumb.append(video, play, missing);
+    const thumb = newsElement('div','news-thumb');
+    if (item.poster) {
+        const img=newsElement('img'); img.alt=''; img.decoding='async'; img.loading='lazy'; img.width=432; img.height=243;
+        img.addEventListener('error',()=>img.remove()); // A thumbnail error does not mean the video is unavailable.
+        img.src=item.poster; thumb.append(img);
+    }
+    const play = newsElement('span','play-icon','▶'); play.setAttribute('aria-hidden','true'); thumb.append(play);
     const body = newsElement('div','news-card-body'); const date = newsElement('time','news-date',newsDate(item)); date.dateTime = item.published;
     body.append(newsElement('h2','',title), newsElement('p','',summary), date); link.append(thumb, body);
     const text = [title, summary, item.title, item.summary];
@@ -429,13 +425,126 @@ function renderNewsList() {
     }
     form.hidden=false; filter();
 }
+const VIDEO_LABELS = {
+  "fa": {
+    "video_retry": "تلاش دوباره",
+    "video_other": "پخش نسخهٔ جایگزین",
+    "video_original": "باز کردن فایل اصلی",
+    "video_loading": "در حال باز کردن ویدیو…",
+    "video_tap": "برای شروع، دکمهٔ پخش را بزنید.",
+    "video_wait": "در حال دریافت ویدیو… اگر بارگیری ادامه پیدا نکرد، «تلاش دوباره» را بزنید.",
+    "video_failed": "پخش این نسخه کامل نشد. دوباره امتحان کنید یا فایل اصلی را باز کنید."
+  },
+  "en": {
+    "video_retry": "Retry",
+    "video_other": "Play alternate version",
+    "video_original": "Open original video",
+    "video_loading": "Opening video…",
+    "video_tap": "Press play to start.",
+    "video_wait": "Buffering… If it does not resume, choose Retry.",
+    "video_failed": "Playback was interrupted. Retry or open the original video."
+  },
+  "ru": {
+    "video_retry": "Повторить",
+    "video_other": "Другой формат",
+    "video_original": "Открыть оригинал",
+    "video_loading": "Открываем видео…",
+    "video_tap": "Нажмите кнопку воспроизведения.",
+    "video_wait": "Идёт загрузка… Если она остановится, нажмите «Повторить».",
+    "video_failed": "Не удалось воспроизвести видео. Повторите попытку или откройте оригинал."
+  },
+  "zh": {
+    "video_retry": "重试",
+    "video_other": "播放备用版本",
+    "video_original": "打开原始视频",
+    "video_loading": "正在打开视频…",
+    "video_tap": "按播放键开始。",
+    "video_wait": "正在缓冲… 若无进展，请重试。",
+    "video_failed": "播放未完成。请重试或打开原始视频。"
+  },
+  "ko": {
+    "video_retry": "다시 시도",
+    "video_other": "다른 형식으로 재생",
+    "video_original": "원본 동영상 열기",
+    "video_loading": "동영상 여는 중…",
+    "video_tap": "재생 버튼을 눌러 주세요.",
+    "video_wait": "버퍼링 중입니다. 계속되지 않으면 다시 시도하세요.",
+    "video_failed": "재생이 완료되지 않았습니다. 다시 시도하거나 원본을 여세요."
+  }
+};
+for (const lang of Object.keys(VIDEO_LABELS)) Object.assign(translations[lang],VIDEO_LABELS[lang]);
+
+// Progressive enhancement: native controls and all three local <source>s also work without JS.
 function initStoryMedia() {
-    document.querySelectorAll('.news-story-media video').forEach(v => {
-        const notice=v.parentElement.querySelector('.news-media-notice');
-        const showError=() => { v.hidden=true; notice.hidden=false; };
-        v.addEventListener('error',showError);
-        v.addEventListener('loadedmetadata',()=>{ v.hidden=false; notice.hidden=true; });
-        if (v.error) showError();
+    document.querySelectorAll('.news-playback video').forEach(v => {
+        if (v.dataset.playerReady) return;
+        v.dataset.playerReady = '1';
+        const box=v.closest('.news-playback'), status=box.querySelector('[data-video-status]');
+        const retry=box.querySelector('[data-video-retry]'), alt=box.querySelector('[data-video-alt]');
+        const sources=[...v.querySelectorAll('source[src]')].map(el=>({el,url:el.src,type:el.type}));
+        const failed=new Set(); let selected=-1, ticket=0, intent=false, lastTime=0, nextTime=0, switching=false, timer;
+        function say(key) {
+            status.dataset.videoMessage=key || ''; status.hidden=!key;
+            status.textContent=key?(translations[currentLang][key] || translations.fa[key]):'';
+        }
+        function can(i) { return !sources[i].type || !!v.canPlayType(sources[i].type); }
+        function active() { return selected>=0 ? selected : sources.findIndex(s=>s.url===v.currentSrc); }
+        function seekWhenReady() {
+            if (nextTime>0 && Number.isFinite(v.duration)) {
+                try { v.currentTime=Math.min(nextTime, Math.max(0,v.duration-0.15)); } catch(e) {}
+            }
+            nextTime=0;
+        }
+        function choose(i, play, time, fresh) {
+            if (!v.isConnected || i<0 || !sources[i]) return;
+            const t=++ticket; selected=i; switching=true; nextTime=Math.max(0,time||0);
+            clearTimeout(timer); intent=play; say('video_loading');
+            const url=new URL(sources[i].url); if(fresh) url.searchParams.set('retry',Date.now().toString(36));
+            v.src=url.href; v.load();
+            if (play) {
+                const promise=v.play();
+                if(promise && promise.catch) promise.catch(err=>{
+                    if(t!==ticket || !v.isConnected || err.name==='AbortError') return;
+                    if(err.name==='NotAllowedError') { switching=false; intent=false; say('video_tap'); }
+                    // Media failures are handled once, by the element's error event.
+                });
+            }
+        }
+        function recover() {
+            if (!v.isConnected || !v.error || v.error.code===1) return;
+            const i=active(); if(i>=0) failed.add(i);
+            const next=sources.findIndex((_,j)=>!failed.has(j)&&can(j));
+            if (next<0 || navigator.onLine===false) { switching=false; clearTimeout(timer); say('video_failed'); return; }
+            choose(next,intent,lastTime,false);
+        }
+        // <source> failures can be non-bubbling. Let native source selection finish first.
+        sources.forEach((s,i)=>s.el.addEventListener('error',()=>{
+            if(selected>=0 || !v.isConnected) return;
+            failed.add(i);
+            setTimeout(()=>{
+                if(!v.isConnected || selected>=0 || v.readyState>0) return;
+                if(sources.every((_,j)=>failed.has(j)||!can(j)) || v.networkState===3) say('video_failed');
+            },0);
+        }));
+        v.addEventListener('play',()=>{intent=true;});
+        v.addEventListener('pause',()=>{if(!v.error&&!switching) intent=false;});
+        v.addEventListener('timeupdate',()=>{if(!switching&&!v.seeking&&v.currentTime>0)lastTime=v.currentTime;});
+        v.addEventListener('loadedmetadata',()=>{seekWhenReady();switching=false;say('');});
+        v.addEventListener('playing',()=>{clearTimeout(timer);switching=false;intent=true;say('');});
+        v.addEventListener('ended',()=>{intent=false;lastTime=0;clearTimeout(timer);say('');});
+        v.addEventListener('error',recover);
+        function buffering() { clearTimeout(timer);timer=setTimeout(()=>{if(v.isConnected&&!v.paused&&!v.error&&v.readyState<3) say('video_wait');},6000); }
+        v.addEventListener('waiting',buffering);v.addEventListener('stalled',buffering);
+        retry.hidden=false;
+        retry.addEventListener('click',()=>{failed.clear();const first=sources.findIndex((s,i)=>can(i));if(first<0){say('video_failed');return;}choose(first,true,lastTime,true);});
+        alt.addEventListener('click',e=>{
+            if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+            const preferred=sources.findIndex((s,i)=>s.type==='video/webm'&&can(i));
+            const index=preferred>=0 ? preferred : sources.findIndex((s,i)=>i===sources.length-1&&can(i));
+            if(index<0) return; // Leave the real link usable by an external player.
+            e.preventDefault(); failed.delete(index);choose(index,true,v.ended?0:(v.currentTime||lastTime),false);
+        });
+        if (v.error) recover();
     });
 }
 
@@ -451,6 +560,7 @@ function changeLang(lang) {
     renderCountries();
     buildTicker();
     renderNewsList();
+    document.querySelectorAll('[data-video-status]').forEach(el=>{const k=el.dataset.videoMessage;if(k)el.textContent=translations[currentLang][k]||translations.fa[k];});
 }
 
 // Only the same-origin vote API talks to the database. Never ship database credentials in a browser bundle.
@@ -565,7 +675,12 @@ function updateNewsStatus(isUrgent, hoursPassed) {
 }
 
 const MUSIC_FILES = ['music1.mp3', 'music2.mp3', 'music3.mp3'];
-const tracks = MUSIC_FILES.map(src => { const a = new Audio(src); a.preload = 'auto'; return a; });
+const enteredOnNews = !!document.querySelector('.news-page, .news-article');
+const tracks = MUSIC_FILES.map(src => {
+    const a=new Audio(); a.preload=enteredOnNews ? 'none' : 'auto';
+    if(!enteredOnNews) a.src=src;
+    return a;
+});
 
 // The entire news section is background-music-free, including text-only articles.
 const NEWS_PATH = /(?:^|\/)(?:Hk|news\d+)(?:\.html)?\/?$/i;
@@ -583,6 +698,7 @@ function playTrack(i, t) {
         return Promise.resolve();
     }
     const a = tracks[i];
+    if (!a.getAttribute('src')) { a.preload='auto'; a.src=MUSIC_FILES[i]; }
     if (t) {
         if (a.readyState >= 1) { try { a.currentTime = t; } catch (e) {} }
         else a.addEventListener('loadedmetadata', () => { try { a.currentTime = t; } catch (e) {} }, { once: true });
@@ -689,6 +805,7 @@ async function navigate(url, push) {
         const r = await fetch(url);
         if (!r.ok) throw new Error('nf');
         const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+        document.querySelectorAll('.news-playback video').forEach(v=>v.pause());
         const scriptEl = document.querySelector('body > script');
         [...document.body.children].forEach(el => { if (el.tagName !== 'AUDIO' && el.tagName !== 'SCRIPT') el.remove(); });
         [...doc.body.children].forEach(el => {

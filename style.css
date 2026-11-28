@@ -172,3 +172,12 @@ a.news-text:hover { text-decoration: underline; }
 .news-story-text p + p { margin-top: .85em; }
 .vote-count { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; max-width: 100%; overflow-wrap: anywhere; }
 .vote-btn > :first-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* News players only. Keep the controls visible during a recoverable loading error. */
+.news-playback { margin: 15px 0 22px; }
+.news-playback .news-video { display: block; margin: 0; aspect-ratio: 16 / 9; object-fit: contain; }
+.news-playback .video-choices { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+.news-playback .video-choices a, .news-playback .video-choices button { color: #a20c14; font: inherit; font-size: 14px; line-height: 1.6; text-underline-offset: 3px; }
+.news-playback .video-choices button { border: 1px solid #d0c9c9; border-radius: 7px; padding: 6px 12px; cursor: pointer; background: #fff; }
+.news-playback [data-video-status]:not([hidden]) { padding: 7px 0; font-size: 14px; color: #564a43; }
+.news-playback [hidden] { display: none !important; }

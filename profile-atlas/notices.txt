@@ -1,0 +1,59 @@
+IRAN ATLAS – attribution & reproducibility
+SVG artwork, browser controls and page composition are newly implemented for this site, not an embed.
+
+Roster: Statistical Centre of Iran, annual statistical-geographic workbook through end of 1404 SH. Normalized data from Hameds/IranCountryDivisions (MIT), revision 37c01f5e776bdd330fbb9d196cff8bf6ceadcb25
+https://github.com/Hameds/IranCountryDivisions
+
+Province / county charts: © OpenStreetMap contributors, licensed under ODbL 1.0. https://www.openstreetmap.org/copyright ; https://opendatacommons.org/licenses/odbl/1-0/
+Downloaded from the public geometry collection (no code copied): https://github.com/hosseinhabibi2004/iran-geojson , ref 890ff6c107c54d852328bbf7f9472d146c151ebf
+Coordinates: © OSM contributors, distributed by Geofabrik; Iran place points, 2026-11-01. https://download.geofabrik.de/asia/iran/iran-261101-free.shp.zip
+GeoNames (CC BY 4.0), https://www.geonames.org , https://download.geonames.org/export/dump/IR.zip , https://creativecommons.org/licenses/by/4.0/ ; additionally referenced in the matched point and alias table of MJavadSF/Iran-Cities, ref 73fbf16223cb03c51c623073cdc456d8d0ce7a96 https://github.com/MJavadSF/Iran-Cities ; their GeoNames licence applies to these coordinates. Four supplementary Wikidata point facts (CC0): Q5806760, Q888643, Q7852817, Q6908833.
+Physical land, coastline, Caspian and lake forms: Natural Earth, 1:10m, public domain, https://www.naturalearthdata.com/
+
+Changes: joined cities to their official districts/counties/provinces; classified additional municipal zones rather than duplicate city counts; matched measured populated-place coordinates (no county-centroid substitution); clipped/simplified administrative geometries, transformed coordinates to SVG chart units. Database suitable for cartographic browsing only. The offered derivative geodatabase (iran-data.json + point-sources.tsv) is available under ODbL 1.0 with upstream attribution, with its separately licensed input components. All files are unencrypted, require no accounts and can be downloaded with the site. Point source IDs marked curated GeoNames are IDs from the MJavadSF input table.
+
+MIT License
+
+Copyright (c) 2020 Hamed Saeedi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Iran-Cities code/ancillary data:
+MIT License
+
+Copyright (c) 2026 Mohammad Javad Soleymani Fard
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

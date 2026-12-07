@@ -97,8 +97,13 @@
     </div>
 
     <section class="profile-section">
-        <div class="profile-circle"><img src="./IMG_20261125_182429_600.jpg" alt="shaki007"></div>
-        <h1 class="my-name">shaki007</h1>
+        <link rel="stylesheet" href="./profile-atlas/feature.css?v=1" onload="if(window.customElements)import('./profile-atlas/feature.js?v=1').catch(function(){})">
+        <shaki-profiles id="site-profiles" data-current="0" role="region" aria-label="پروفایل‌های سایت">
+            <p class="sp-kicker" data-k="profiles">پروفایل‌ها</p>
+            <div class="sp-stage"><figure class="sp-portrait"><img src="./IMG_20261125_182429_600.jpg" alt="پروفایل shaki007" width="248" height="248" decoding="async"><figcaption>shaki007</figcaption></figure><figure class="sp-portrait"><img src="./Ramtin.jpg" alt="پروفایل رامتین" width="248" height="248" decoding="async"><figcaption>رامتین</figcaption></figure></div>
+            <h1 class="sp-heading" dir="auto">shaki007</h1>
+            <div class="sp-rail"><button type="button" data-next title="پروفایل دیگر" aria-label="پروفایل دیگر"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6.1 3.1 4.9 4.9-4.9 4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="sp-bars" aria-hidden="true"><i></i><i></i></span><button type="button" data-pause aria-pressed="false" title="توقف چرخش خودکار" aria-label="توقف چرخش خودکار"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path data-shape d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button></div>
+        </shaki-profiles>
 
         <div class="profile-images">
             <img src="./InShot_20261127_051230944.webp" alt="تصویر راست" class="pi-side">
@@ -133,9 +138,17 @@
 
     <footer class="main-footer">
         <h3 class="location-title" data-i18n="location_iran">📍 مکان: ایران</h3>
-        <div class="map-container">
-            <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=44.031%2C25.078%2C63.317%2C39.777&amp;layer=mapnik&amp;marker=32.4279%2C53.6880" style="border: 1px solid #444; border-radius: 10px;"></iframe>
-        </div>
+        <shaki-iran-atlas id="iran-atlas" role="region" aria-labelledby="ia-heading" dir="rtl">
+  <header class="ia-head"><div><div class="ia-kicker"><i aria-hidden="true"></i><span data-k="eyebrow">دفتر جغرافیا · تقسیمات ۱۴۰۴</span></div><h2 id="ia-heading" class="ia-title" data-k="atlas">اطلس ایران</h2></div><div class="ia-badges"><span data-stat="p">۳۱ استان</span><span data-stat="c">۴۸۴ شهرستان</span><span data-stat="t">۱٬۴۵۹ شهر</span></div></header>
+  <div class="ia-body"><div class="ia-side"><p class="ia-layout-hint" data-k="hint">روی یک استان بزن یا نام شهری را جست‌وجو کن.</p>
+  <div data-enhanced><label for="ia-q" data-k="search">جست‌وجو در همهٔ شهرها</label><div class="ia-search-wrap"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.4" cy="8.4" r="5.7" stroke="currentColor" stroke-width="1.6"/><path d="m12.8 12.8 4.7 4.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="ia-q" type="search" dir="auto" autocomplete="off" enterkeyhint="search" maxlength="100" placeholder="مثلاً بندر انزلی" aria-controls="ia-list"></div></div>
+  <div class="ia-filters" data-enhanced><label><span data-k="province">استان</span><select id="ia-p"></select></label><label><span data-k="county">شهرستان</span><select id="ia-c" disabled></select></label></div>
+  <div class="ia-results-head" data-enhanced><strong id="ia-list-title">استان‌ها</strong><output id="ia-count"></output></div><div id="ia-list" class="ia-list" data-enhanced role="group" aria-labelledby="ia-list-title"></div>
+  <p class="ia-readout" data-enhanced id="ia-readout" role="status" aria-live="polite"></p><button type="button" class="ia-locate" data-locate hidden>دیدن روی نقشه ↑</button><details class="ia-zones" hidden><summary data-k="zones">مناطق ثبت‌شدهٔ این شهر</summary><p></p></details>
+  <a class="ia-fallback" href="./profile-atlas/cities.html" data-k="directory">فهرست متنی همهٔ شهرها</a></div>
+  <div class="ia-chartbox" role="group" aria-label="نقشه" tabindex="-1"><div class="ia-chartbar"><span class="ia-place">ایران</span><button class="ia-reset" type="button" disabled data-k="reset">کل ایران</button></div><div class="ia-scene"><img class="ia-cover" loading="lazy" width="900" height="820" src="./profile-atlas/iran.svg" alt="نقشهٔ استان‌های ایران، دریای خزر، خلیج فارس و دریای عمان"><span class="ia-north" aria-hidden="true">N<svg viewBox="0 0 16 30"><path fill="#34554b" d="M8 1 15 27 8 20Z"/><path fill="#faf7e8" stroke="#34554b" stroke-width="1" d="M8 1 1 27 8 20Z"/></svg></span></div><div class="ia-legend"><span><i class="ia-key"></i><b data-k="bound">مرز استان</b></span><span><i class="ia-key dot"></i><b data-k="pin">نقطهٔ شهر</b></span><span><i class="ia-key sea"></i><b data-k="water">پهنهٔ آبی</b></span></div></div></div>
+  <div class="ia-foot"><details class="ia-info"><summary data-k="info">دربارهٔ نقشه و منابع داده</summary><p data-k="note">نقطه‌ها محل شهرها هستند، نه محدودهٔ قانونی شهرداری. برای شهرستان‌های فاقد مرز همخوان، شهرها نمایش داده می‌شوند و مرزی حدس زده نشده است.</p><a href="./profile-atlas/sources.html" data-k="sources">منابع، مجوزها و دریافت داده</a></details><span class="ia-attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · GeoNames · Natural Earth</span></div>
+</shaki-iran-atlas>
         <h3 data-i18n="contact_us">ارتباط با ما</h3>
         <div class="social-links">
             <a href="https://shaki007.ir" target="_blank" rel="noopener" data-i18n="link_site">وب سایت رسمی</a> |

@@ -15,15 +15,75 @@ const per=new Intl.Collator('fa',{numeric:true,sensitivity:'base'});const sortBy
 function fold(v){return String(v||'').normalize('NFKD').replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[يىئ]/g,'ی').replace(/ك/g,'ک').replace(/[ةۀ]/g,'ه').replace(/ؤ/g,'و').replace(/ء/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
 const $=(node,sel)=>node.querySelector(sel);function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function watchLang(fn){const o=new MutationObserver(fn);o.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});return o;}
-class Profiles extends HTMLElement{
- connectedCallback(){queueMicrotask(()=>{if(!this.isConnected||this.abort||!$(this,'.sp-stage'))return;this.abort=new AbortController();let sig=this.abort.signal;
- this.m=matchMedia('(prefers-reduced-motion: reduce)');this.paused=this.m.matches;this.i=0;this.setAttribute('data-ready','');this.change(0);
- $(this,'[data-next]').addEventListener('click',()=>{this.change(1-this.i);this.schedule()},{signal:sig});$(this,'[data-pause]').addEventListener('click',()=>{this.paused=!this.paused;this.labels();this.schedule()},{signal:sig});
- this.m.addEventListener('change',e=>{this.paused=e.matches;this.labels();this.schedule()},{signal:sig});document.addEventListener('visibilitychange',()=>this.schedule(),{signal:sig});window.addEventListener('pagehide',()=>clearInterval(this.timer),{signal:sig});window.addEventListener('pageshow',()=>this.schedule(),{signal:sig});this.obs=watchLang(()=>this.labels());this.schedule();});}
- labels(){const tx=k=>text(k);this.setAttribute('aria-label',tx('profiles'));$(this,'.sp-heading').textContent=this.i?tx('ramtin'):'shaki007';$(this,'.sp-kicker').textContent=tx('profiles');for(let [selector,k] of [['[data-next]','other'],['[data-pause]',this.paused?'play':'pause']]){let b=$(this,selector);b.setAttribute('aria-label',tx(k));b.title=tx(k);}$(this,'[data-pause]').setAttribute('aria-pressed',String(this.paused));$(this,'[data-shape]').setAttribute('d',this.paused?'M4 2l10 6-10 6z':'M4 3h3v10H4zM9 3h3v10H9z');}
- change(i){this.i=i;this.dataset.current=String(i);this.querySelectorAll('.sp-portrait').forEach((e,j)=>e.setAttribute('aria-hidden',String(i!==j)));this.labels();}
- schedule(){clearInterval(this.timer);if(!this.paused&&!document.hidden&&this.isConnected)this.timer=setInterval(()=>this.change(1-this.i),3000);}
- disconnectedCallback(){clearInterval(this.timer);this.abort?.abort();this.abort=null;this.obs?.disconnect();}
+class Profiles extends HTMLElement {
+ connectedCallback() {
+  queueMicrotask(() => {
+   if (!this.isConnected || this.abort || !$(this,'.sp-stage')) return;
+   this.abort = new AbortController();
+   const signal = this.abort.signal, events = {signal};
+   this.m = matchMedia('(prefers-reduced-motion: reduce)');
+   this.paused = this.m.matches;
+   this.setAttribute('data-ready',''); this.change(0);
+   $(this,'[data-next]').addEventListener('click',() => { this.next(); this.schedule(); },events);
+   $(this,'[data-pause]').addEventListener('click',() => { this.paused=!this.paused; this.labels(); this.schedule(); },events);
+   this.m.addEventListener('change',e => { this.paused=e.matches; this.labels(); this.schedule(); },events);
+   document.addEventListener('visibilitychange',() => this.schedule(),events);
+   window.addEventListener('pagehide',() => clearInterval(this.timer),events);
+   window.addEventListener('pageshow',() => this.schedule(),events);
+   this.obs=watchLang(() => this.labels()); this.schedule();
+   this.loadExtra(signal);
+  });
+ }
+ loadExtra(signal) {
+  const stage=$(this,'.sp-stage');
+  if (stage.querySelector('[data-extra-photo="p"]')) return;
+  // Keep the two original profiles working until a real image has actually loaded.
+  // No empty slide, substitute portrait, or misleading third indicator on a 404.
+  const img=new Image(248,248); img.decoding='async'; img.alt='پروفایل asal';
+  img.addEventListener('load',() => {
+   if (signal.aborted || !this.isConnected || !img.naturalWidth || !img.naturalHeight ||
+       stage.querySelector('[data-extra-photo="p"]')) return;
+   const frame=el('figure','sp-portrait'); frame.dataset.extraPhoto='p';
+   frame.append(img,el('figcaption','','asal')); stage.append(frame);
+   $(this,'.sp-bars').append(document.createElement('i'));
+   // The existing CSS handles the fade, transform transition and reduced-motion override.
+   this.change(this.i);
+  },{signal,once:true});
+  img.src=new URL('../p.png',base).href;
+ }
+ labels() {
+  const tx=k=>text(k); this.setAttribute('aria-label',tx('profiles'));
+  const active=this.querySelectorAll('.sp-stage > .sp-portrait')[this.i];
+  $(this,'.sp-heading').textContent=this.i===1 ? tx('ramtin') : active?.querySelector('figcaption')?.textContent || 'shaki007';
+  $(this,'.sp-kicker').textContent=tx('profiles');
+  for (const [selector,k] of [['[data-next]','other'],['[data-pause]',this.paused?'play':'pause']]) {
+   const b=$(this,selector); b.setAttribute('aria-label',tx(k)); b.title=tx(k);
+  }
+  $(this,'[data-pause]').setAttribute('aria-pressed',String(this.paused));
+  $(this,'[data-shape]').setAttribute('d',this.paused?'M4 2l10 6-10 6z':'M4 3h3v10H4zM9 3h3v10H9z');
+ }
+ change(i) {
+  const frames=this.querySelectorAll('.sp-stage > .sp-portrait');
+  if (!frames.length) return;
+  this.i=i%frames.length; this.dataset.current=String(this.i);
+  frames.forEach((f,j) => {
+   const front=this.i===j; f.setAttribute('aria-hidden',String(!front));
+   if (frames.length!==3) return; // Leave the approved two-profile styling untouched.
+   const incoming=j===(this.i+1)%3;
+   f.style.transform=front?'translateX(-50%)':`translateX(${incoming?'-109%':'9%'}) translateY(8%) scale(.73)`;
+   f.style.opacity=front?'1':'.31'; f.style.filter=front?'none':'saturate(.6)'; f.style.zIndex=front?'2':'1';
+  });
+  if (frames.length===3) this.querySelectorAll('.sp-bars > i').forEach((bar,j) => {
+   const on=this.i===j; bar.style.width=on?'23px':'9px'; bar.style.backgroundColor=on?'#31614e':'#bdc9c0';
+  });
+  this.labels();
+ }
+ next() { this.change(this.i+1); }
+ schedule() {
+  clearInterval(this.timer);
+  if (!this.paused && !document.hidden && this.isConnected) this.timer=setInterval(() => this.next(),3000);
+ }
+ disconnectedCallback() { clearInterval(this.timer); this.abort?.abort(); this.abort=null; this.obs?.disconnect(); }
 }
 let dataPromise;async function dataset(){if(!dataPromise){let inline=document.getElementById('ia-offline-data');dataPromise=(inline?Promise.resolve(JSON.parse(inline.textContent)):fetch(new URL('iran-data.json?v=1',base)).then(r=>{if(!r.ok)throw Error('atlas');return r.json()})).catch(e=>{dataPromise=null;throw e;});}return dataPromise;}
 const SV='http://www.w3.org/2000/svg';function svg(tag,attr={},content){let n=document.createElementNS(SV,tag);for(const [k,v] of Object.entries(attr))if(v!=null)n.setAttribute(k,String(v));if(content!=null)n.textContent=content;return n;}

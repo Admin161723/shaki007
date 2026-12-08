@@ -49,7 +49,11 @@ class Profiles extends HTMLElement {
    // The existing CSS handles the fade, transform transition and reduced-motion override.
    this.change(this.i);
   },{signal,once:true});
-  img.src=new URL('../p.png',base).href;
+  // Match the published filename; allow a future case-only rename without a broken slide.
+  img.addEventListener('error',() => {
+   if (!signal.aborted && this.isConnected) img.src=new URL('../p.png',base).href;
+  },{signal,once:true});
+  img.src=new URL('../P.png',base).href;
  }
  labels() {
   const tx=k=>text(k); this.setAttribute('aria-label',tx('profiles'));

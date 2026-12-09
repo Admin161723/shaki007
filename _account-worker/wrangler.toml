@@ -1,0 +1,10 @@
+name = "shaki007-accounts"
+main = "worker.bundle.mjs"
+compatibility_date = "2025-10-01"
+workers_dev = false
+preview_urls = false
+keep_vars = true
+routes = [{ pattern = "shaki007.ir/api/account/*", zone_name = "shaki007.ir" }]
+# Existing Redis, no new database. Supply bindings only in this Worker's dashboard.
+[observability]
+enabled = false

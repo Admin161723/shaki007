@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /api/account/web/
+Disallow: /api/account/
+Disallow: /account/admin/
+Allow: /account/social/web-guard.js
+Allow: /account/social/web.css
+Disallow: /account/social/
+Sitemap: https://shaki007.ir/api/account/web/sitemap.xml

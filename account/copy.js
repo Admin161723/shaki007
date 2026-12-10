@@ -1,4 +1,5 @@
 const rows={
+"admin": ["مدیریت اعضا", "Member management", "Управление участниками", "成员管理", "회원 관리"], "publicProfiles": ["صفحه‌های عمومی وب", "Public profiles on the web", "Открытые страницы", "公开主页", "공개 웹 프로필"], "disabled": ["این حساب مسدود است.", "This account is suspended.", "Доступ к аккаунту ограничен.", "该账户已被封禁。", "이 계정은 정지됐어요."],
  "socialDoor": [
   "فضای مجازی",
   "Social space",

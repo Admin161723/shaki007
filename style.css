@@ -2,6 +2,9 @@
 html, body { width: 100%; overflow-x: hidden; font-family: Tahoma, Arial, sans-serif; background-color: #f0f0f0; }
 img { max-width: 100%; display: block; -webkit-user-drag: none; user-drag: none; }
 body { user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; -webkit-touch-callout: none; }
+/* Preserve native selection and the iOS edit menu inside the site's controls. */
+:where(input, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="searchbox"]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+:where(select, option) { -webkit-touch-callout: default; }
 
 @media print { html, body { display: none !important; } }
 

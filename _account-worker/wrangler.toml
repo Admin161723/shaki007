@@ -5,6 +5,14 @@ workers_dev = false
 preview_urls = false
 keep_vars = true
 routes = [{ pattern = "shaki007.ir/api/account/*", zone_name = "shaki007.ir" }]
-# Existing Redis, no new database. Supply bindings only in this Worker's dashboard.
+
+# Public Google Web client. The Worker checks this audience and never trusts one supplied by the browser.
+[vars]
+GOOGLE_CLIENT_ID = "305382402630-fmnebhc2ss45s6kdormpg6r9aqnbhrua.apps.googleusercontent.com"
+
+# Values are supplied privately to this Worker, not to Pages or the build environment.
+[secrets]
+required = ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "ACCOUNT_KEY"]
+
 [observability]
 enabled = false

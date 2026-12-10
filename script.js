@@ -797,41 +797,27 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('popstate', () => navigate((location.pathname.split('/').pop() || 'index.html')+location.search+location.hash, false));
 
-function showSecurity() { const s = document.getElementById('security-screen'); if (s) s.style.display = 'flex'; }
-function hideSecurity() { const s = document.getElementById('security-screen'); if (s) s.style.display = 'none'; }
-
-['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(ev =>
-    document.addEventListener(ev, e => {if(!e.target.closest?.('input, textarea, select, [contenteditable=true]'))e.preventDefault();})
-);
-
+// Keep the root pages' existing public-content policy. Never intercept field editing,
+// IME/AltGraph or another handler's shortcut; never read or replace the clipboard.
+const nativeControl = e => e.composedPath().some(n => n instanceof Element && (n.isContentEditable ||
+    n.matches('input, textarea, select, option, video, audio, [role="textbox"], [role="searchbox"], [role="combobox"]')));
+['copy', 'cut', 'dragstart', 'selectstart'].forEach(type => document.addEventListener(type, e => {
+    if (e.cancelable && !nativeControl(e)) e.preventDefault();
+}));
 document.addEventListener('keydown', e => {
-    const k = (e.key || '').toLowerCase();
-    const ctrl = e.ctrlKey || e.metaKey;
-    const block =
-        e.key === 'F12' ||
-        (ctrl && e.shiftKey && ['i', 'j', 'c', 'k', 's'].includes(k)) ||
-        (e.metaKey && e.altKey && ['i', 'j', 'c', 'u'].includes(k)) ||
-        (ctrl && ['u', 's', 'p', 'c', 'x', 'a'].includes(k));
-    if (block && !e.target.closest?.('input,textarea,select,[contenteditable=true]')) { e.preventDefault(); e.stopPropagation(); return false; }
-    if (e.key === 'PrintScreen') { showSecurity(); clearClipboard(); }
+    if (!e.cancelable || e.defaultPrevented || e.isComposing || e.keyCode === 229 ||
+        e.key === 'Process' || e.getModifierState?.('AltGraph') || e.shiftKey || e.altKey || e.ctrlKey === e.metaKey) return;
+    if (['s', 'p', 'c', 'x', 'a'].includes((e.key || '').toLowerCase()) && !nativeControl(e)) e.preventDefault();
 }, true);
-document.addEventListener('keyup', e => { if (e.key === 'PrintScreen') { showSecurity(); clearClipboard(); } });
-function clearClipboard() { try { navigator.clipboard.writeText(' '); } catch (e) {} }
 
-window.addEventListener('blur', () => {
-    setTimeout(() => { if (document.activeElement && document.activeElement.tagName === 'IFRAME') return; showSecurity(); }, 0);
-});
-window.addEventListener('focus', hideSecurity);
-document.addEventListener('visibilitychange', () => { document.hidden ? showSecurity() : hideSecurity(); });
-
-const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-if (!isTouch) {
-    setInterval(() => {
-        const open = (window.outerWidth - window.innerWidth > 200) || (window.outerHeight - window.innerHeight > 200);
-        if (open) showSecurity();
-        else if (document.hasFocus()) hideSecurity();
-    }, 1000);
+// A cover for a hidden tab, not a screenshot or DevTools detector. Resize, zoom,
+// opening another window or using a software keyboard must not cover the active page.
+function syncTabCover() {
+    const cover = document.getElementById('security-screen');
+    if (cover) cover.style.display = document.hidden ? 'flex' : 'none';
 }
+document.addEventListener('visibilitychange', syncTabCover);
+window.addEventListener('pageshow', syncTabCover);
 
 function initPage() {
     syncNewsMusic();

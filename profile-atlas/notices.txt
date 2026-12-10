@@ -12,6 +12,8 @@ Physical land, coastline, Caspian and lake forms: Natural Earth, 1:10m, public d
 
 Changes: joined cities to their official districts/counties/provinces; classified additional municipal zones rather than duplicate city counts; matched measured populated-place coordinates (no county-centroid substitution); clipped/simplified administrative geometries, transformed coordinates to SVG chart units. Database suitable for cartographic browsing only. The offered derivative geodatabase (iran-data.json + point-sources.tsv) is available under ODbL 1.0 with upstream attribution, with its separately licensed input components. All files are unencrypted, require no accounts and can be downloaded with the site. Point source IDs marked curated GeoNames are IDs from the MJavadSF input table.
 
+Additional display names in place-names.js: © GeoNames (CC BY 4.0), populated-place names and available Russian, Chinese, Korean and English alternatives from https://download.geonames.org/export/dump/IR.zip and https://download.geonames.org/export/dump/alternatenames/IR.zip . Joined by place IDs or by name and approximate location. Remaining romanizations and interface labels are editorial. No changes to census rows or point geometry.
+
 MIT License
 
 Copyright (c) 2020 Hamed Saeedi

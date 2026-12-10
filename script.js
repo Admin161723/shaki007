@@ -106,9 +106,7 @@ const translations = {
     }
 };
 
-const langNames = { fa: "فارسی", en: "English", ru: "Русский", zh: "中文", ko: "조선어" };
 const intlLocale = { fa: "fa", en: "en", ru: "ru", zh: "zh-CN", ko: "ko" };
-const apiLang = { en: "en", ru: "ru", zh: "zh-CN", ko: "ko" };
 let currentLang = 'fa';
 
 const COUNTRY_CODES = ("IR AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IQ IE IT JM JP JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB UZ VU VE VN YE ZM ZW PS VA")
@@ -125,42 +123,10 @@ function flagOf(code) {
     return String.fromCodePoint(...[...code].map(c => 127397 + c.charCodeAt(0)));
 }
 
-function hashText(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; }
-
-function chunkText(text, max) {
-    const sentences = text.split(/(?<=[.!؟?])\s+/);
-    const parts = []; let cur = "";
-    sentences.forEach(s => {
-        if ((cur + " " + s).length > max && cur) { parts.push(cur); cur = s; }
-        else cur = cur ? cur + " " + s : s;
-    });
-    if (cur) parts.push(cur);
-    return parts;
-}
-
-async function autoTranslate(text, lang) {
-    const key = 'tr_' + lang + '_' + hashText(text);
-    try { const c = localStorage.getItem(key); if (c) return c; } catch (e) {}
-    try {
-        const out = [];
-        for (const p of chunkText(text, 450)) {
-            const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(p) + '&langpair=fa|' + apiLang[lang]);
-            const j = await r.json();
-            out.push(j.responseData.translatedText);
-        }
-        const res = out.join(' ');
-        try { localStorage.setItem(key, res); } catch (e) {}
-        return res;
-    } catch (e) { return text; }
-}
-
+// All published copy is bundled locally; personal text and search terms are never translated remotely.
 function translateEl(el, lang) {
-    if (el.dataset.orig === undefined) el.dataset.orig = el.textContent.trim();
-    const key = el.dataset.i18n;
-    const word = key && translations[lang] && translations[lang][key];
-    if (word) { el.textContent = word; return; }
-    if (lang === 'fa') { el.textContent = el.dataset.orig; return; }
-    autoTranslate(el.dataset.orig, lang).then(t => { if (currentLang === lang) el.textContent = t; });
+    const word=translations[lang]?.[el.dataset.i18n];
+    if(typeof word==='string')el.textContent=word;
 }
 
 // News and vote UI only; the existing menu translations are untouched.
@@ -537,7 +503,7 @@ function initStoryMedia() {
         v.addEventListener('waiting',buffering);v.addEventListener('stalled',buffering);
         retry.hidden=false;
         retry.addEventListener('click',()=>{failed.clear();const first=sources.findIndex((s,i)=>can(i));if(first<0){say('video_failed');return;}choose(first,true,lastTime,true);});
-        alt.addEventListener('click',e=>{
+        alt?.addEventListener('click',e=>{
             if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
             const preferred=sources.findIndex((s,i)=>s.type==='video/webm'&&can(i));
             const index=preferred>=0 ? preferred : sources.findIndex((s,i)=>i===sources.length-1&&can(i));
@@ -548,20 +514,25 @@ function initStoryMedia() {
     });
 }
 
+const PAGE_WORDS = {"menuToggle":["منوی سایت","Site menu","Меню сайта","网站菜单","사이트 메뉴"],"bism":["بسم‌الله","In the name of God","Во имя Бога","以真主之名","신의 이름으로"],"flag":["پرچم ایران","Flag of Iran","Флаг Ирана","伊朗国旗","이란 국기"],"iran":["ایران","Iran","Иран","伊朗","이란"],"mapAlt":["نقشهٔ استان‌های ایران، دریای خزر، خلیج فارس و دریای عمان","Provinces of Iran, the Caspian Sea, Persian Gulf and Gulf of Oman","Провинции Ирана, Каспийское море, Персидский и Оманский заливы","伊朗各省、里海、波斯湾与阿曼湾","이란의 주, 카스피해, 페르시아만과 오만만"],"mapLabel":["نقشه","Map","Карта","地图","지도"],"osmCredit":["مشارکت‌کنندگان OpenStreetMap","OpenStreetMap contributors","Участники OpenStreetMap","OpenStreetMap 贡献者","OpenStreetMap 기여자"],"filmNotes":["دفتر خبر · ویدیو","News desk · Film","Новости · Видео","新闻手记 · 影像","뉴스 수첩 · 영상"],"newsDesk":["دفتر خبر","From the news desk","Новостная лента","新闻手记","뉴스 수첩"],"aboutDesk":["از زبان shaki007","In shaki007’s own words","От первого лица · shaki007","shaki007 自述","shaki007의 이야기"],"homeTab":["وب‌سایت رسمی shaki007","Official site of shaki007","Официальный сайт shaki007","shaki007 官方网站","shaki007 공식 사이트"],"homeDesc":["اخبار، اطلس ایران و صفحهٔ اعضای shaki007.","News, the Iran atlas and the shaki007 members’ area.","Новости, атлас Ирана и личный кабинет shaki007.","新闻、伊朗地图集与 shaki007 会员空间。","뉴스와 이란 지도, shaki007 회원 공간을 둘러보세요."],"hkTab":["اخبار و اطلاعیه‌ها","News and notices","Новости и объявления","新闻与公告","뉴스와 공지"],"hkDesc":["خبرها و ویدیوهای shaki007 را مرور یا جست‌وجو کنید.","Browse or search news and videos from shaki007.","Новости и видео shaki007 с поиском по публикациям.","浏览或搜索 shaki007 的新闻和视频。","shaki007의 뉴스와 영상을 검색하고 둘러보세요."],"note_text":["این سایت را به پنج زبان می‌توانید بخوانید. برای دیدن بخش عضویت، «ایجاد یا ورود به حساب کاربری» را در پایین منو باز کنید.","You can read this site in five languages. For membership, choose “Create an account or sign in” at the bottom of the menu.","Сайт доступен на пяти языках. Чтобы открыть раздел участников, выберите «Создать аккаунт или войти» внизу меню.","本站提供五种语言。要打开会员页面，请选择菜单底部的“注册或登录账户”。","이 사이트는 다섯 가지 언어로 읽을 수 있습니다. 회원 페이지는 메뉴 아래의 ‘계정 만들기 또는 로그인’에서 여세요."],"menu_home":["صفحهٔ اصلی","Main site","Главная страница","网站首页","사이트 홈"]};
+for(const [i,l] of ['fa','en','ru','zh','ko'].entries())for(const [k,v] of Object.entries(PAGE_WORDS))translations[l][k]=v[i];
 function changeLang(lang) {
-    if (!translations[lang]) lang = 'fa';
-    currentLang = lang;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = (lang === 'fa') ? 'rtl' : 'ltr';
-    const btn = document.getElementById('lang-btn');
-    if (btn) btn.innerText = langNames[lang];
-    try { localStorage.setItem('site_lang', lang); } catch (e) {}
-    document.querySelectorAll('[data-i18n],[data-auto]').forEach(el => translateEl(el, lang));
-    renderCountries();
-    buildTicker();
-    renderNewsList();
-    document.querySelectorAll('[data-video-status]').forEach(el=>{const k=el.dataset.videoMessage;if(k)el.textContent=translations[currentLang][k]||translations.fa[k];});
+    if (!Object.hasOwn(translations,lang)) lang='fa';
+    if(window.ShakiLang && ShakiLang.current!==lang){ShakiLang.set(lang,{url:true});return;}
+    currentLang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+    if(window.ShakiLang)ShakiLang.sync();
+    const t=translations[lang];
+    document.querySelectorAll('[data-i18n]').forEach(el=>translateEl(el,lang));
+    for(const [attr,d] of [['alt','iAlt'],['aria-label','iLabel']]) document.querySelectorAll(d==='iAlt'?'[data-i-alt]':'[data-i-label]').forEach(e=>e.setAttribute(attr,t[e.dataset[d]]));
+    renderCountries();buildTicker();renderNewsList();
+    document.querySelectorAll('[data-video-status]').forEach(el=>{const k=el.dataset.videoMessage;if(k)el.textContent=t[k];});
+    const page=location.pathname.split('/').pop()||'index.html', match=/^news([1-6])\.html$/.exec(page);
+    const title=match?t['n'+match[1]+'_title']:page==='Hk.html'?t.hkTab:page==='Man.html'?t.man_title:t.homeTab;
+    const desc=match?t['n'+match[1]+'_sum']:page==='Hk.html'?t.hkDesc:page==='Man.html'?t.about_3:t.homeDesc;
+    document.title=title+' | shaki007.ir';
+    for(const [sel,value] of [['meta[name="description"]',desc],['meta[property="og:title"]',document.title],['meta[property="og:description"]',desc]])document.querySelector(sel)?.setAttribute('content',value);
 }
+window.addEventListener('shaki:language',e=>changeLang(e.detail));
 
 // Only the same-origin vote API talks to the database. Never ship database credentials in a browser bundle.
 const VOTES_API = '/api/votes';
@@ -657,15 +628,15 @@ async function vote(id) {
     finally {writingVote=false;if(grid) grid.removeAttribute('aria-busy');}
 }
 
-function toggleMenu() { const s = document.getElementById('sidebar'); if (s) s.classList.toggle('open'); }
+function toggleMenu() { const s = document.getElementById('sidebar'); if(s){s.classList.toggle('open');document.querySelector('.hamburger-menu')?.setAttribute('aria-expanded',String(s.classList.contains('open')));} }
 
 document.addEventListener('click', e => {
     const s = document.getElementById('sidebar');
-    if (s && s.classList.contains('open') && !e.target.closest('#sidebar') && !e.target.closest('.hamburger-menu')) s.classList.remove('open');
+    if (s && s.classList.contains('open') && !e.target.closest('#sidebar') && !e.target.closest('.hamburger-menu')) {s.classList.remove('open');document.querySelector('.hamburger-menu')?.setAttribute('aria-expanded','false');}
     const dd = document.querySelector('.dropdown');
     if (dd && !e.target.closest('.dropdown')) dd.classList.remove('open');
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { const s = document.getElementById('sidebar'); if (s) s.classList.remove('open'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const s = document.getElementById('sidebar'); if (s) {s.classList.remove('open');document.querySelector('.hamburger-menu')?.setAttribute('aria-expanded','false');} } });
 
 function updateNewsStatus(isUrgent, hoursPassed) {
     const ticker = document.getElementById('news-ticker');
@@ -824,13 +795,13 @@ document.addEventListener('click', e => {
     const href = a.getAttribute('href') || '';
     if (PAGE_RE.test(href) && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); navigate(href, true); }
 });
-window.addEventListener('popstate', () => navigate((location.pathname.split('/').pop() || 'index.html'), false));
+window.addEventListener('popstate', () => navigate((location.pathname.split('/').pop() || 'index.html')+location.search+location.hash, false));
 
 function showSecurity() { const s = document.getElementById('security-screen'); if (s) s.style.display = 'flex'; }
 function hideSecurity() { const s = document.getElementById('security-screen'); if (s) s.style.display = 'none'; }
 
 ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(ev =>
-    document.addEventListener(ev, e => e.preventDefault())
+    document.addEventListener(ev, e => {if(!e.target.closest?.('input, textarea, select, [contenteditable=true]'))e.preventDefault();})
 );
 
 document.addEventListener('keydown', e => {
@@ -841,7 +812,7 @@ document.addEventListener('keydown', e => {
         (ctrl && e.shiftKey && ['i', 'j', 'c', 'k', 's'].includes(k)) ||
         (e.metaKey && e.altKey && ['i', 'j', 'c', 'u'].includes(k)) ||
         (ctrl && ['u', 's', 'p', 'c', 'x', 'a'].includes(k));
-    if (block) { e.preventDefault(); e.stopPropagation(); return false; }
+    if (block && !e.target.closest?.('input,textarea,select,[contenteditable=true]')) { e.preventDefault(); e.stopPropagation(); return false; }
     if (e.key === 'PrintScreen') { showSecurity(); clearClipboard(); }
 }, true);
 document.addEventListener('keyup', e => { if (e.key === 'PrintScreen') { showSecurity(); clearClipboard(); } });
@@ -865,21 +836,10 @@ if (!isTouch) {
 function initPage() {
     syncNewsMusic();
     initStoryMedia();
-    document.querySelectorAll('[data-i18n],[data-auto]').forEach(el => { if (el.dataset.orig === undefined) el.dataset.orig = el.textContent.trim(); });
-
-    const langBtn = document.getElementById('lang-btn');
-    if (langBtn) langBtn.addEventListener('click', e => { e.stopPropagation(); langBtn.closest('.dropdown').classList.toggle('open'); });
-    document.querySelectorAll('.dropdown-content a').forEach(a => a.addEventListener('click', e => {
-        e.preventDefault();
-        a.closest('.dropdown').classList.remove('open');
-    }));
-
     const userVoted = getUserVoted();
     if (userVoted.muslim) { const b = document.getElementById('btn-muslim'); if (b) b.classList.add('voted'); }
 
-    let saved = 'fa';
-    try { saved = localStorage.getItem('site_lang') || 'fa'; } catch (e) {}
-    changeLang(saved);
+    changeLang(window.ShakiLang?.current || 'fa');
     loadServerVotes();
 }
 document.addEventListener('DOMContentLoaded', initPage);

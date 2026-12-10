@@ -19,6 +19,9 @@
     <link rel="stylesheet" href="style.css?v=af766443c399">
     <link rel="stylesheet" href="/account/menu.css?v=1">
     <script type="module" src="/account/menu.js?v=235b31979449"></script>
+
+    <link rel="stylesheet" href="/edition/edition.css?v=94aadd351035">
+    <script src="/edition/language.js?v=018beeb39151"></script>
 </head>
 <body>
 
@@ -29,12 +32,12 @@
 
     <div id="sidebar" class="sidebar">
         <div class="sidebar-images">
-            <img src="./img1.webp" alt="عکس ۱">
-            <img src="./img2.webp" alt="عکس ۲">
-            <img src="./img3.webp" alt="عکس ۳">
+            <img src="./img1.webp" alt="">
+            <img src="./img2.webp" alt="">
+            <img src="./img3.webp" alt="">
         </div>
         <ul class="sidebar-menu">
-            <li><a href="index.html" data-i18n="menu_home">منو اصلی</a></li>
+            <li><a href="index.html" data-i18n="menu_home">صفحهٔ اصلی</a></li>
             <li><a href="Hk.html" data-i18n="menu_news">خبر و حمایتگران</a></li>
             <li><a href="Man.html" data-i18n="menu_about">توضیحات درباره من</a></li>
         </ul>
@@ -42,29 +45,20 @@
     </div>
 
     <header class="top-bar">
-        <div class="bismillah"><img src="./IR_007.webp" alt="بسم الله"></div>
-        <div class="center-flag"><img src="./009.png" alt="پرچم"></div>
+        <div class="bismillah"><img src="./IR_007.webp" alt="بسم الله" data-i-alt="bism"></div>
+        <div class="center-flag"><img src="./009.png" alt="پرچم" data-i-alt="flag"></div>
         <div class="lang-section">
-            <div class="dropdown">
-                <span class="current-lang" id="lang-btn">فارسی</span>
-                <div class="dropdown-content">
-                    <a href="#" onclick="changeLang('fa')">فارسی</a>
-                    <a href="#" onclick="changeLang('en')">English</a>
-                    <a href="#" onclick="changeLang('ru')">Русский (روسی)</a>
-                    <a href="#" onclick="changeLang('zh')">中文 (چینی)</a>
-                    <a href="#" onclick="changeLang('ko')">조선어 (کره‌ای)</a>
-                </div>
-            </div>
-            <img src="./Iran_007.webp" alt="ایران" class="iran-flag-img">
+            <span class="ed-language"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><select id="lang-btn" data-site-language aria-label="زبان صفحه"><option lang="fa" value="fa">فارسی</option><option lang="en" value="en">English</option><option lang="ru" value="ru">Русский</option><option lang="zh" value="zh">中文</option><option lang="ko" value="ko">한국어</option></select></span>
+            <img src="./Iran_007.webp" alt="ایران" data-i-alt="iran" class="iran-flag-img">
         </div>
     </header>
 
     <div class="logo-bar">
-        <div class="hamburger-menu" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+        <button class="hamburger-menu" type="button" onclick="toggleMenu()" aria-controls="sidebar" aria-expanded="false" data-i-label="menuToggle" aria-label="منوی سایت"><span></span><span></span><span></span></button>
         <div class="main-logo"><img src="./shaki007.ir.png" alt="shaki007.ir"></div>
     </div>
 
-    <div class="top-image-banner"><img src="./grok_1795695931432.jpg" alt="بنر"></div>
+    <div class="top-image-banner"><img src="./grok_1795695931432.jpg" alt=""></div>
 
     <div class="notification-container" id="news-ticker">
         <div class="news-label" data-i18n="news_label_normal">اخبار</div>
@@ -99,18 +93,18 @@
     </div>
 
     <section class="profile-section">
-        <link rel="stylesheet" href="./profile-atlas/feature.css?v=1" onload="if(window.customElements)import('./profile-atlas/feature.js?v=24f92ebc15ed').catch(function(){})">
+        <link rel="stylesheet" href="./profile-atlas/feature.css?v=1" onload="if(window.customElements)import('./profile-atlas/feature.js?v=fb3e35a5aaa8').catch(function(){})">
         <shaki-profiles id="site-profiles" data-current="0" role="region" aria-label="پروفایل‌های سایت">
             <p class="sp-kicker" data-k="profiles">پروفایل‌ها</p>
-            <div class="sp-stage"><figure class="sp-portrait"><img src="./IMG_20261125_182429_600.jpg" alt="پروفایل shaki007" width="248" height="248" decoding="async"><figcaption>shaki007</figcaption></figure><figure class="sp-portrait"><img src="./Ramtin.jpg" alt="پروفایل رامتین" width="248" height="248" decoding="async"><figcaption>رامتین</figcaption></figure></div>
+            <div class="sp-stage"><figure class="sp-portrait"><img src="./IMG_20261125_182429_600.jpg" alt="" width="248" height="248" decoding="async"><figcaption>shaki007</figcaption></figure><figure class="sp-portrait"><img src="./Ramtin.jpg" alt="" width="248" height="248" decoding="async"><figcaption>رامتین</figcaption></figure></div>
             <h1 class="sp-heading" dir="auto">shaki007</h1>
             <div class="sp-rail"><button type="button" data-next title="پروفایل دیگر" aria-label="پروفایل دیگر"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6.1 3.1 4.9 4.9-4.9 4.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="sp-bars" aria-hidden="true"><i></i><i></i></span><button type="button" data-pause aria-pressed="false" title="توقف چرخش خودکار" aria-label="توقف چرخش خودکار"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path data-shape d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button></div>
         </shaki-profiles>
 
         <div class="profile-images">
-            <img src="./InShot_20261127_051230944.webp" alt="تصویر راست" class="pi-side">
-            <img src="./leaders.webp" alt="تصویر وسط" class="pi-center">
-            <img src="./InShot_20261127_051230944.webp" alt="تصویر چپ" class="pi-side">
+            <img src="./InShot_20261127_051230944.webp" alt="" class="pi-side">
+            <img src="./leaders.webp" alt="" class="pi-center">
+            <img src="./InShot_20261127_051230944.webp" alt="" class="pi-side">
         </div>
 
         <div class="welcome-text">
@@ -134,7 +128,7 @@
         </div>
 
         <p class="note-text" data-i18n="note_text">
-            هر کدام از کشور های که حمایت می کنند اگر زبان اشان داخل وب سایت رسمی وجود ندارد حمایت بیشتر را بیارد با زبان کشورتان زبان تان را به سایت اضافه خواهیم کرد و برای عضویت داخل تیم اسلام و ایمان اوردن به خدا اسلام مسلمان از بخش عضویت داخل نظام shaki007 اقدام فرمایید که این بخش به زودی اضافه می شود.
+            این سایت را به پنج زبان می‌توانید بخوانید. برای دیدن بخش عضویت، «ایجاد یا ورود به حساب کاربری» را در پایین منو باز کنید.
         </p>
     </section>
 
@@ -148,8 +142,8 @@
   <div class="ia-results-head" data-enhanced><strong id="ia-list-title">استان‌ها</strong><output id="ia-count"></output></div><div id="ia-list" class="ia-list" data-enhanced role="group" aria-labelledby="ia-list-title"></div>
   <p class="ia-readout" data-enhanced id="ia-readout" role="status" aria-live="polite"></p><button type="button" class="ia-locate" data-locate hidden>دیدن روی نقشه ↑</button><details class="ia-zones" hidden><summary data-k="zones">مناطق ثبت‌شدهٔ این شهر</summary><p></p></details>
   <a class="ia-fallback" href="./profile-atlas/cities.html" data-k="directory">فهرست متنی همهٔ شهرها</a></div>
-  <div class="ia-chartbox" role="group" aria-label="نقشه" tabindex="-1"><div class="ia-chartbar"><span class="ia-place">ایران</span><button class="ia-reset" type="button" disabled data-k="reset">کل ایران</button></div><div class="ia-scene"><img class="ia-cover" loading="lazy" width="900" height="820" src="./profile-atlas/iran.svg" alt="نقشهٔ استان‌های ایران، دریای خزر، خلیج فارس و دریای عمان"><span class="ia-north" aria-hidden="true">N<svg viewBox="0 0 16 30"><path fill="#34554b" d="M8 1 15 27 8 20Z"/><path fill="#faf7e8" stroke="#34554b" stroke-width="1" d="M8 1 1 27 8 20Z"/></svg></span></div><div class="ia-legend"><span><i class="ia-key"></i><b data-k="bound">مرز استان</b></span><span><i class="ia-key dot"></i><b data-k="pin">نقطهٔ شهر</b></span><span><i class="ia-key sea"></i><b data-k="water">پهنهٔ آبی</b></span></div></div></div>
-  <div class="ia-foot"><details class="ia-info"><summary data-k="info">دربارهٔ نقشه و منابع داده</summary><p data-k="note">نقطه‌ها محل شهرها هستند، نه محدودهٔ قانونی شهرداری. برای شهرستان‌های فاقد مرز همخوان، شهرها نمایش داده می‌شوند و مرزی حدس زده نشده است.</p><a href="./profile-atlas/sources.html" data-k="sources">منابع، مجوزها و دریافت داده</a></details><span class="ia-attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · GeoNames · Natural Earth</span></div>
+  <div class="ia-chartbox" role="group" aria-label="نقشه" data-i-label="mapLabel" tabindex="-1"><div class="ia-chartbar"><span class="ia-place">ایران</span><button class="ia-reset" type="button" disabled data-k="reset">کل ایران</button></div><div class="ia-scene"><img class="ia-cover" loading="lazy" width="900" height="820" src="./profile-atlas/iran.svg" alt="نقشهٔ استان‌های ایران، دریای خزر، خلیج فارس و دریای عمان" data-i-alt="mapAlt"><span class="ia-north" aria-hidden="true">N<svg viewBox="0 0 16 30"><path fill="#34554b" d="M8 1 15 27 8 20Z"/><path fill="#faf7e8" stroke="#34554b" stroke-width="1" d="M8 1 1 27 8 20Z"/></svg></span></div><div class="ia-legend"><span><i class="ia-key"></i><b data-k="bound">مرز استان</b></span><span><i class="ia-key dot"></i><b data-k="pin">نقطهٔ شهر</b></span><span><i class="ia-key sea"></i><b data-k="water">پهنهٔ آبی</b></span></div></div></div>
+  <div class="ia-foot"><details class="ia-info"><summary data-k="info">دربارهٔ نقشه و منابع داده</summary><p data-k="note">نقطه‌ها محل شهرها هستند، نه محدودهٔ قانونی شهرداری. برای شهرستان‌های فاقد مرز همخوان، شهرها نمایش داده می‌شوند و مرزی حدس زده نشده است.</p><a href="./profile-atlas/sources.html" data-k="sources">منابع، مجوزها و دریافت داده</a></details><span class="ia-attrib">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-i18n="osmCredit">مشارکت‌کنندگان OpenStreetMap</a> · GeoNames · Natural Earth</span></div>
 </shaki-iran-atlas>
         <h3 data-i18n="contact_us">ارتباط با ما</h3>
         <div class="social-links">
@@ -167,6 +161,6 @@
     </footer>
 
     <script id="news-reader-v2" src="news-search.v2.js"></script>
-    <script src="script.js?v=f0925c910c5f"></script>
+    <script src="script.js?v=70a88db0e0e1"></script>
 </body>
 </html>

@@ -1,5 +1,16 @@
 {
-  "name": "shaki007-account-worker", "version": "1.0.0", "private": true, "type": "module",
-  "scripts": {"bundle":"esbuild worker.mjs --bundle --format=esm --platform=browser --target=es2022 --minify --legal-comments=eof --outfile=worker.bundle.mjs"},
-  "dependencies": {"jose":"6.3.1"}, "devDependencies": {"esbuild":"0.28.2"}
+  "name": "shaki007-account-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bundle": "node build.mjs"
+  },
+  "dependencies": {
+    "@upstash/blob": "0.0.14",
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

@@ -1,5 +1,5 @@
-// This Worker has no vote endpoint, public user lookup, password flow or generic Redis proxy.
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { social } from './social.mjs';
 import { regions } from '../account/regions.js';
 const SITE='https://shaki007.ir', ROOT='/api/account/', NS='acct:v1:', DAY=86400, LIFE=30*DAY;
 const SID='__Host-shaki-sid', HINT='__Host-shaki-member', FLOW='__Host-shaki-flow';
@@ -40,7 +40,7 @@ async function smallJSON(req,max){
 }
 function redis(env){return async command=>{
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);
-  try{const r=await fetch(env.UPSTASH_REDIS_REST_URL,{method:'POST',redirect:'manual',signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.UPSTASH_REDIS_REST_TOKEN},body:JSON.stringify(command)});if(!r.ok)throw Error();const j=await r.json();if(j.error||!Object.hasOwn(j,'result'))throw Error();return j.result;}finally{clearTimeout(timer);}
+  try{const r=await fetch(env.UPSTASH_REDIS_REST_URL,{method:'POST',redirect:'manual',signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.UPSTASH_REDIS_REST_TOKEN},body:JSON.stringify(command)});const j=await r.json();if(!r.ok&&!(command[0]==='EVALSHA'&&String(j.error||'').includes('NOSCRIPT')))throw Error();if(j.error||!Object.hasOwn(j,'result')){if(command[0]==='EVALSHA'&&String(j.error||'').includes('NOSCRIPT'))throw Error('social_script_missing');throw Error();}return j.result;}finally{clearTimeout(timer);}
 };}
 function config(env){
   if(!/^\d+(?:-[\w-]+)?\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID||'') || !/^https:\/\/[A-Za-z0-9.-]+\.upstash\.io\/?$/.test(env.UPSTASH_REDIS_REST_URL||'') || !env.UPSTASH_REDIS_REST_TOKEN || !/^[A-Za-z0-9+/]{43}=$/.test(env.ACCOUNT_KEY||''))fail(503,'not_configured');
@@ -56,7 +56,6 @@ function jpeg(s){
   if(typeof s!=='string'||s.length>45056||s.length%4||!/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(s))fail(422,'photo');
   let a;try{a=un64(s);}catch{fail(422,'photo');}
   if(a.length<16||a.at(-2)!==255||a.at(-1)!==217)fail(422,'photo');
-  // Only a small, square JPEG thumbnail. It is never served as a document or external URL.
   for(let i=2;i+8<a.length;){if(a[i++]!==255)break;while(a[i]===255)i++;const m=a[i++];if(m===218||m===217)break;const len=(a[i]<<8)|a[i+1];if(len<2||i+len>a.length)break;
     if(m===192||m===194){if(len<8||((a[i+3]<<8)|a[i+4])!==192||((a[i+5]<<8)|a[i+6])!==192)break;return s;}i+=len;
   }fail(422,'photo');
@@ -68,12 +67,14 @@ function validated(b){
   return {name,bio,country:b.country,photo:jpeg(b.photo)};
 }
 const routes={session:'GET',begin:'POST',google:'POST',profile:'PUT',logout:'POST'};
-async function handle(req,env){
+async function handle(req,env,ctx){
   const url=new URL(req.url),key=url.pathname.slice(ROOT.length);
-  if(url.origin!==SITE||!url.pathname.startsWith(ROOT)||!Object.hasOwn(routes,key))fail(404,'not_found');
-  if(req.method!==routes[key]) fail(405,'method');
+  const isSocial=key==='social'||key.startsWith('social/');
+  if(url.origin!==SITE||!url.pathname.startsWith(ROOT)||(!isSocial&&!Object.hasOwn(routes,key)))fail(404,'not_found');
+  if(!isSocial&&req.method!==routes[key]) fail(405,'method');
   const write=req.method!=='GET';if(write&&req.headers.get('Origin')!==SITE)fail(403,'origin');
   config(env);const db=redis(env),k=await keys(env.ACCOUNT_KEY);
+  if(isSocial){const sid=readCookie(req,SID),uid=await user(req,db,k);const tag=uid&&write?await mac(k,'edit:'+sid):'';return social(req,env,{ctx,db,k,uid,sid,tag,view,mac,seal,open,reply,fail,smallJSON,un64});}
   if(key==='session'){const uid=await user(req,db,k);return uid?reply(await view(uid,db,k,readCookie(req,SID))):reply({signedIn:false},200,readCookie(req,HINT)||readCookie(req,SID)?cleared():[]);}
   if(key==='begin'){
     await smallJSON(req,128);const flow=`${now()}.${random()}`;
@@ -86,7 +87,6 @@ async function handle(req,env){
     try{({payload}=await jwtVerify(b.credential,JWKS,{algorithms:['RS256'],issuer:['accounts.google.com','https://accounts.google.com'],audience:env.GOOGLE_CLIENT_ID,requiredClaims:['iat','exp','sub','nonce'],clockTolerance:10,maxTokenAge:'10m'}));}
     catch(e){if(e?.code==='ERR_JWKS_TIMEOUT'||e?.name==='TypeError'||e?.code==='ERR_JOSE_GENERIC')throw Error();fail(401,'restart_login');}
     if(payload.nonce!==nonce||typeof payload.sub!=='string'||!payload.sub||payload.sub.length>255||payload.azp&&payload.azp!==env.GOOGLE_CLIENT_ID)fail(401,'restart_login');
-    // Only a verified, browser-bound Google sign-in writes to Redis. No emails or ID tokens retained.
     if(await db(['SET',NS+'once:'+nonce,'1','NX','EX','660'])!=='OK')fail(401,'restart_login');
     const uid=await mac(k,'google:'+payload.sub),sid=random(),data=await view(uid,db,k,sid),sk=NS+'s:'+await digest(sid);
     const old=await sessionKey(req);if(old)await db(['DEL',old]);
@@ -100,4 +100,4 @@ async function handle(req,env){
   const profile=validated(await smallJSON(req,49000)),pk=profileKey(uid);
   if(await db(['SET',pk,await seal(k,pk,profile)])!=='OK')throw Error();return reply({signedIn:true,tag,profile});
 }
-export default {async fetch(req,env){try{return await handle(req,env);}catch(e){return e instanceof Fault?reply({error:e.message},e.status):reply({error:'unavailable'},503);}}};
+export default {async fetch(req,env,ctx){try{return await handle(req,env,ctx);}catch(e){return e instanceof Fault?reply({error:e.message},e.status):reply({error:'unavailable'},503);}}};

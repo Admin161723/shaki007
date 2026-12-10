@@ -1,0 +1,2 @@
+import {build} from 'esbuild';import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
+const script=await readFile(new URL('./social.lua',import.meta.url));await build({entryPoints:['worker.mjs'],outfile:'worker.bundle.mjs',bundle:true,format:'esm',target:'es2022',platform:'browser',minify:true,legalComments:'eof',loader:{'.lua':'text'},define:{__SOCIAL_LUA_SHA__:JSON.stringify(createHash('sha1').update(script).digest('hex'))}});
